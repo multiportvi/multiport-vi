@@ -82,7 +82,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .social-button-x:hover { border-color: #ffb458; box-shadow: 0 0 22px rgba(217,67,166,.58); }
 .social-button-github { border-color: #76727e; }
 .social-button-github:hover { border-color: #c3bacb; background: rgba(27,24,34,.95); }
-.social-button-fluxer { border-color: #7d68e8; }
+.social-button-fluxer { max-width: min(360px, 100%); border-color: #7d68e8; line-height: 1.35; }
 .social-button-fluxer:hover { border-color: #a99bff; box-shadow: 0 0 20px rgba(125,104,232,.4); }
 .social-icon { display: grid; width: 29px; height: 29px; flex: none; place-items: center; border-radius: 50%; background: #fff; color: #111; }
 .social-icon-x { font: 20px/1 Arial, sans-serif; }
