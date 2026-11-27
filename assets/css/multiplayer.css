@@ -82,9 +82,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .social-button-x:hover { border-color: #ffb458; box-shadow: 0 0 22px rgba(217,67,166,.58); }
 .social-button-github { border-color: #76727e; }
 .social-button-github:hover { border-color: #c3bacb; background: rgba(27,24,34,.95); }
+.social-button-fluxer { border-color: #7d68e8; }
+.social-button-fluxer:hover { border-color: #a99bff; box-shadow: 0 0 20px rgba(125,104,232,.4); }
 .social-icon { display: grid; width: 29px; height: 29px; flex: none; place-items: center; border-radius: 50%; background: #fff; color: #111; }
 .social-icon-x { font: 20px/1 Arial, sans-serif; }
 .social-button-github svg { padding: 4px; background: #fff; color: #17151b; }
+.social-button-fluxer svg { padding: 6px; background: #8c78ff; color: #fff; }
 .social-star { color: #ffb458; font-size: 17px; }
 .eyebrow, .section-index, .mono-label, .stat-label, .updated-label, .back-top { font: 500 10px/1.4 var(--mono); letter-spacing: .12em; }
 .eyebrow { display: flex; align-items: center; gap: 9px; color: #b6bac5; }
