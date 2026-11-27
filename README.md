@@ -2,7 +2,7 @@
 
 An independent tracker for public community projects exploring multiplayer for Grand Theft Auto VI. The site is a static GitHub Pages app with searchable project cards, status filters, milestone progress, and source links.
 
-The directory starts with TeK's source-backed multiplayer demonstration, reported on November 26, 2026. Its build is private, so the listing describes the demonstrated two-player synchronization milestone without implying that the public can join. Add or update listings only when public sources support their descriptions, statuses, and milestone claims. The older `data/tracker.json` contains the separate PC-port tracker archive; it is not used to populate this multiplayer directory.
+The directory includes TeK's source-backed multiplayer demonstration, reported on November 26, 2026. Its build is private, so the listing describes the demonstrated two-player synchronization milestone without implying that the public can join. It also tracks Onionleek's GTA 6 Online emulator test: the post's video shows two player characters in the same world, while the account reports repeated crashes every 2–3 minutes. Add or update listings only when public sources support their descriptions, statuses, and milestone claims. The older `data/tracker.json` contains the separate PC-port tracker archive; it is not used to populate this multiplayer directory.
 
 ## Public project listings
 

@@ -15,6 +15,20 @@
         "source": "https://x.com/TeKGameR950/status/2126015173274312796",
         "community": "https://www.reddit.com/r/FitGirlRepack/comments/1y6drp0/gta_6_multiplayer_before_gta_6_multiplayer/"
       }
+    },
+    {
+      "id": "onionleek-gta-6-online-emulator",
+      "name": "Onionleek GTA 6 Online Emulator Build",
+      "description": "The post's video shows two player characters in the same world during a GTA 6 Online emulator test. The account reports repeated crashes every 2–3 minutes, so the build remains unstable.",
+      "category": "Community build",
+      "status": "testing",
+      "milestone": "two-player-sync",
+      "evidence": "https://x.com/onionleekarmy/status/2126424107847745937",
+      "platforms": [],
+      "updatedAt": "2026-11-27T21:13:09Z",
+      "links": {
+        "source": "https://x.com/onionleekarmy/status/2126424107847745937"
+      }
     }
   ]
 }
