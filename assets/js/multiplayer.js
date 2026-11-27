@@ -224,6 +224,52 @@ function renderOverallProgress(projects) {
   $('#overall-track').setAttribute('aria-valuetext', leader
     ? `${leader.project.name}: ${milestone.label}, ${percent} percent.`
     : 'No verified milestone yet: 0 percent.');
+  renderProjectBubbles(projects);
+}
+
+function renderProjectBubbles(projects) {
+  const layer = $('#project-bubbles');
+  layer.replaceChildren();
+
+  for (const project of projects) {
+    const milestone = MILESTONE_BY_KEY.get(project.milestone);
+    if (!milestone) continue;
+
+    const bubble = document.createElement('a');
+    bubble.className = `project-bubble${milestone.percent <= 25 ? ' is-edge-left' : milestone.percent >= 75 ? ' is-edge-right' : ''}`;
+    bubble.href = safeUrl(project.evidence) || safeUrl(project.links.source);
+    bubble.target = '_blank';
+    bubble.rel = 'noopener noreferrer';
+    bubble.style.left = `${milestone.percent}%`;
+    bubble.setAttribute('aria-label', `${project.name}: ${milestone.label}, ${milestone.percent} percent. ${project.description} Open source evidence.`);
+
+    const initials = project.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase();
+    const avatar = document.createElement('span');
+    avatar.className = 'project-bubble-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = initials;
+
+    const label = document.createElement('span');
+    label.className = 'project-bubble-label';
+    label.setAttribute('aria-hidden', 'true');
+    label.textContent = `${project.name} · ${milestone.percent}%`;
+
+    const tooltip = document.createElement('span');
+    tooltip.className = 'project-bubble-tooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    const title = document.createElement('strong');
+    title.textContent = `${project.name} · ${milestone.percent}%`;
+    const detail = document.createElement('span');
+    detail.textContent = `${milestone.label} · ${statusLabel(project.status)}`;
+    const description = document.createElement('span');
+    description.textContent = project.description;
+    const source = document.createElement('span');
+    source.className = 'project-bubble-source';
+    source.textContent = 'View source evidence ↗';
+    tooltip.append(title, detail, description, source);
+    bubble.append(avatar, label, tooltip);
+    layer.append(bubble);
+  }
 }
 
 function renderProjectNews(projects) {

@@ -44,6 +44,8 @@ Edit [`data/projects.json`](data/projects.json) and add entries to its `projects
 
 The overview highlights the furthest tracked milestone. Each project card shows its current step, percentage, and evidence link. These are milestone-completion indicators, not estimates of total development time or guarantees about project quality.
 
+Project bubbles sit above the overall progress bar at each project's current milestone. Hover or keyboard-focus a bubble to see its milestone, status, description, and source evidence.
+
 The latest-project-updates bar below the progress ladder is generated from these same listings, ordered by `updatedAt` and linked to each project's source. Keep that date current when refreshing an entry; no updates are shown until verified projects are listed.
 
 ## Pinned message

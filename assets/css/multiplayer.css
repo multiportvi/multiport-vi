@@ -96,6 +96,21 @@ h1, h2, p { margin-top: 0; }
 .overall-meter-wrap { min-width: 0; }
 .overall-meter-caption { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 11px; color: #c3c6d0; font-size: 11px; }
 .overall-meter-caption span:last-child { color: #777b89; text-align: right; }
+.overall-track-area { position: relative; padding-top: 72px; }
+.project-bubble-layer { position: absolute; z-index: 3; inset: 0 0 auto; height: 66px; }
+.project-bubble { position: absolute; top: 23px; display: grid; justify-items: center; transform: translateX(-50%); color: inherit; text-decoration: none; }
+.project-bubble-avatar { display: grid; width: 31px; height: 31px; place-items: center; border: 2px solid #d943a6; border-radius: 50%; background: linear-gradient(145deg, #28123a, #a33798 58%, #f87572); box-shadow: 0 0 13px rgba(201,52,155,.45), 0 0 0 3px rgba(13,9,20,.85); color: #fff; font: 700 9px var(--mono); transition: transform .16s, box-shadow .16s; }
+.project-bubble::after { position: absolute; z-index: -1; top: 31px; left: 50%; width: 1px; height: 25px; border-left: 1px dashed rgba(217,67,166,.8); content: ""; }
+.project-bubble-label { position: absolute; bottom: calc(100% + 6px); left: 50%; max-width: 180px; overflow: hidden; padding: 3px 8px; transform: translateX(-50%); border: 1px solid #3a3048; border-radius: 99px; background: #171320; color: #d7d2df; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.project-bubble-tooltip { position: absolute; top: calc(100% + 9px); left: 50%; z-index: 5; display: grid; width: min(270px, calc(100vw - 48px)); gap: 4px; padding: 11px 13px; transform: translateX(-50%) translateY(-3px); border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: #f0eef3; box-shadow: 0 10px 28px rgba(0,0,0,.4); color: #18151d; font-size: 11px; line-height: 1.45; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .14s, transform .14s, visibility .14s; }
+.project-bubble-tooltip strong { font-size: 12px; }
+.project-bubble-tooltip > span:not(.project-bubble-source) { color: #494450; }
+.project-bubble-tooltip .project-bubble-source { margin-top: 3px; color: #802c82; font-weight: 700; }
+.project-bubble.is-edge-left .project-bubble-tooltip { left: 0; transform: translateX(0) translateY(-3px); }
+.project-bubble.is-edge-right .project-bubble-tooltip { right: 0; left: auto; transform: translateX(0) translateY(-3px); }
+.project-bubble:hover .project-bubble-avatar, .project-bubble:focus-visible .project-bubble-avatar { transform: scale(1.12); box-shadow: 0 0 17px rgba(201,52,155,.75), 0 0 0 3px rgba(13,9,20,.85); }
+.project-bubble:hover .project-bubble-tooltip, .project-bubble:focus-visible .project-bubble-tooltip { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; visibility: visible; }
+.project-bubble.is-edge-left:hover .project-bubble-tooltip, .project-bubble.is-edge-left:focus-visible .project-bubble-tooltip, .project-bubble.is-edge-right:hover .project-bubble-tooltip, .project-bubble.is-edge-right:focus-visible .project-bubble-tooltip { transform: translateX(0) translateY(0); }
 .progress-track { position: relative; overflow: hidden; height: 9px; border-radius: 99px; background: #272936; }
 .progress-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #7b208f 0%, #c9349b 36%, #f36a78 66%, #f87572 82%, #ff9b55 93%, #ffb458); transition: width .45s ease; }
 .progress-marker { position: absolute; z-index: 1; top: 50%; left: 0; width: 13px; height: 13px; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 50%; background: #f36a78; box-shadow: 0 0 12px rgba(243,106,120,.8); transition: left .45s ease; }
@@ -265,6 +280,10 @@ kbd { padding: 1px 5px; border: 1px solid #343844; border-radius: 3px; color: #7
   .overall-progress { grid-template-columns: 1fr; gap: 17px; padding: 17px; }
   .overall-score span:first-child { font-size: 46px; }
   .overall-meter-caption { font-size: 10px; }
+  .overall-track-area { padding-top: 72px; }
+  .project-bubble-label { max-width: 115px; padding-inline: 5px; font-size: 8px; }
+  .project-bubble-avatar { width: 28px; height: 28px; }
+  .project-bubble-tooltip { width: min(220px, calc(100vw - 64px)); }
   .overall-milestones { font-size: 7px; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .stat-card { min-height: 105px; padding: 13px; }
