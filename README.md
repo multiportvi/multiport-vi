@@ -104,6 +104,8 @@ node scripts/fluxer-setup.mjs --apply --configure-access
 
 The script discovers the API endpoint from the instance's `/.well-known/fluxer` document. For a self-hosted instance, set `FLUXER_INSTANCE_ORIGIN` to its HTTPS origin. Ensure the bot is allowed to create/manage roles and channels on your server; Fluxer may additionally require elevated/MFA authorization.
 
+If Fluxer rate-limits a request, the script waits for the server-provided retry time and retries it. If the retry limit is reached, wait briefly and rerun the same command; it will keep the resources already created and continue with the missing ones.
+
 ## Deploy
 
 1. Push the repository to GitHub.

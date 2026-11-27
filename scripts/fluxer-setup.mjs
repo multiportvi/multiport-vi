@@ -1,4 +1,5 @@
 const DEFAULT_INSTANCE_ORIGIN = 'https://fluxer.com';
+const MAX_RATE_LIMIT_RETRIES = 5;
 const APPLY = process.argv.includes('--apply');
 const PRINT_PLAN = process.argv.includes('--print-plan');
 const CONFIGURE_ACCESS = process.argv.includes('--configure-access');
@@ -104,20 +105,48 @@ function requireConfig() {
 }
 
 async function requestJson(url, options = {}) {
-  const response = await fetch(url, options);
-  const body = await response.text();
-  let data;
-  try {
-    data = body ? JSON.parse(body) : null;
-  } catch {
-    throw new Error(`Fluxer returned a non-JSON response (HTTP ${response.status}).`);
-  }
+  for (let attempt = 0; ; attempt += 1) {
+    const response = await fetch(url, options);
+    const body = await response.text();
+    let data;
+    try {
+      data = body ? JSON.parse(body) : null;
+    } catch {
+      if (response.status !== 429) {
+        throw new Error(`Fluxer returned a non-JSON response (HTTP ${response.status}).`);
+      }
+    }
 
-  if (!response.ok) {
-    const detail = data?.message || data?.code || response.statusText;
-    throw new Error(`Fluxer API request failed (HTTP ${response.status}): ${detail}`);
+    if (response.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
+      const retryAfter = response.headers.get('retry-after')
+        || response.headers.get('x-ratelimit-reset-after');
+      const retryAfterSeconds = Number(retryAfter);
+      const retryAfterDate = retryAfter && Number.isNaN(retryAfterSeconds)
+        ? Date.parse(retryAfter)
+        : NaN;
+      const bodyRetryAfter = Number(data?.retry_after);
+      const waitMs = retryAfter !== null && Number.isFinite(retryAfterSeconds)
+        ? Math.max(0, retryAfterSeconds * 1000)
+        : Number.isFinite(retryAfterDate)
+          ? Math.max(0, retryAfterDate - Date.now())
+          : Number.isFinite(bodyRetryAfter) && bodyRetryAfter > 0
+            ? bodyRetryAfter * 1000
+            : Math.min(1000 * (2 ** attempt), 30000);
+      const waitSeconds = Math.ceil(waitMs / 1000);
+      console.warn(`Fluxer rate limited this request; retrying in ${waitSeconds} second${waitSeconds === 1 ? '' : 's'} (${attempt + 1}/${MAX_RATE_LIMIT_RETRIES}).`);
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      continue;
+    }
+
+    if (!response.ok) {
+      const detail = data?.message || data?.code || response.statusText;
+      const resumeHint = response.status === 429
+        ? ' Rerun the same command later; already-created resources will be kept.'
+        : '';
+      throw new Error(`Fluxer API request failed (HTTP ${response.status}): ${detail}.${resumeHint}`);
+    }
+    return data;
   }
-  return data;
 }
 
 async function discoverApiBase(origin) {
