@@ -29,6 +29,7 @@ const state = {
   query: '',
   sort: 'updated',
 };
+let xWidgetsPromise;
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -361,15 +362,61 @@ async function loadPinnedMessage() {
   const response = await fetch('data/pinned-message.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Could not load the pinned message (HTTP ${response.status}).`);
   const message = await response.json();
-  if (!isRecord(message)
-    || typeof message.author !== 'string'
+  if (!isRecord(message) || typeof message.label !== 'string') {
+    throw new Error('The pinned message has an invalid format.');
+  }
+
+  $('#pinned-label').textContent = typeof message.label === 'string' ? message.label : 'PINNED MESSAGE';
+  if (message.format === 'tweet') {
+    const tweetUrl = safeUrl(message.tweetUrl);
+    const parsedUrl = tweetUrl ? new URL(tweetUrl) : null;
+    const tweetMatch = parsedUrl
+      && ['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'].includes(parsedUrl.hostname)
+      && parsedUrl.pathname.match(/^\/[^/]+\/status\/(\d+)\/?$/);
+    if (!tweetMatch) throw new Error('The pinned tweet URL is invalid.');
+
+    $('#pinned-content').hidden = true;
+    const tweetContainer = $('#pinned-tweet');
+    tweetContainer.hidden = false;
+    const fallback = document.createElement('a');
+    fallback.className = 'pinned-tweet-fallback';
+    fallback.href = tweetUrl;
+    fallback.target = '_blank';
+    fallback.rel = 'noopener noreferrer';
+    fallback.textContent = 'View this pinned post on X ↗';
+    tweetContainer.replaceChildren(fallback);
+
+    try {
+      await loadXWidgets();
+      const embed = await window.twttr.widgets.createTweet(tweetMatch[1], tweetContainer, {
+        theme: 'dark',
+        dnt: true,
+        align: 'center',
+      });
+      if (!embed) throw new Error('X did not return an embed for this post.');
+      tweetContainer.classList.add('has-embed');
+      fallback.hidden = true;
+    } catch (error) {
+      console.error('Could not embed the pinned X post.', error);
+      const notice = document.createElement('p');
+      notice.className = 'pinned-tweet-error';
+      notice.textContent = 'The embedded post could not be loaded.';
+      tweetContainer.prepend(notice);
+    }
+    return;
+  }
+
+  if (message.format !== undefined && message.format !== 'message') {
+    throw new Error('The pinned message format is not supported.');
+  }
+  if (typeof message.author !== 'string'
     || typeof message.title !== 'string'
     || !Array.isArray(message.paragraphs)
     || !message.paragraphs.every((paragraph) => typeof paragraph === 'string')) {
     throw new Error('The pinned message has an invalid format.');
   }
-
-  $('#pinned-label').textContent = typeof message.label === 'string' ? message.label : 'PINNED MESSAGE';
+  $('#pinned-content').hidden = false;
+  $('#pinned-tweet').hidden = true;
   $('#pinned-avatar').textContent = typeof message.avatar === 'string' ? message.avatar.slice(0, 3) : 'MP';
   $('#pinned-author').textContent = message.author;
   $('#pinned-badge').textContent = typeof message.badge === 'string' ? message.badge : 'TRACKER NOTE';
@@ -404,6 +451,24 @@ async function loadPinnedMessage() {
   }
 }
 
+function loadXWidgets() {
+  if (window.twttr?.widgets?.createTweet) return Promise.resolve(window.twttr);
+  if (xWidgetsPromise) return xWidgetsPromise;
+
+  xWidgetsPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://platform.x.com/widgets.js';
+    script.async = true;
+    script.onload = () => {
+      if (window.twttr?.widgets?.createTweet) resolve(window.twttr);
+      else reject(new Error('X widgets loaded without the tweet embed API.'));
+    };
+    script.onerror = () => reject(new Error('Could not load X widgets.'));
+    document.head.append(script);
+  });
+  return xWidgetsPromise;
+}
+
 function bindEvents() {
   $$('.filter-button').forEach((button) => {
     button.addEventListener('click', () => {
@@ -436,10 +501,8 @@ function bindEvents() {
 
 async function main() {
   bindEvents();
-  const [response] = await Promise.all([
-    fetch('data/projects.json', { cache: 'no-cache' }),
-    loadPinnedMessage(),
-  ]);
+  loadPinnedMessage().catch((error) => console.error('Could not load the pinned message.', error));
+  const response = await fetch('data/projects.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Could not load the project directory (HTTP ${response.status}).`);
   const data = await response.json();
   if (!isRecord(data) || !Array.isArray(data.projects) || !data.projects.every(projectIsValid)) {

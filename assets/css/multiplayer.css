@@ -52,6 +52,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .pinned-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #fff3da; font: 700 11px var(--mono); letter-spacing: .06em; }
 .pin-icon { color: #ffb458; font-size: 18px; line-height: 1; transform: rotate(35deg); }
 .pinned-content { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 10px; }
+.pinned-content[hidden], .pinned-tweet[hidden] { display: none; }
+.pinned-tweet { min-width: 0; overflow: hidden; border-radius: 12px; background: #15202b; }
+.pinned-tweet.has-embed .pinned-tweet-fallback { display: none; }
+.pinned-tweet .twitter-tweet { max-width: 100% !important; margin: 0 auto !important; }
+.pinned-tweet iframe { max-width: 100% !important; }
+.pinned-tweet-fallback { display: block; padding: 10px 12px; color: #fff; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; }
+.pinned-tweet-fallback:hover { color: #ffb458; }
+.pinned-tweet-error { margin: 0; padding: 8px 12px 0; color: #c7c2cf; font-size: 11px; text-align: center; }
 .pinned-avatar { display: grid; width: 40px; aspect-ratio: 1; place-items: center; border: 2px solid #f36a78; border-radius: 50%; background: linear-gradient(145deg, #7b208f, #c9349b 50%, #ff9b55); box-shadow: 0 0 15px rgba(243,106,120,.32), inset 0 0 0 3px rgba(14,8,19,.65); color: #fff; font: 700 11px var(--mono); }
 .pinned-card { min-width: 0; padding: 12px 13px 14px; border: 1px solid #825d89; border-radius: 13px; background: #52305e; box-shadow: 0 8px 26px rgba(0,0,0,.2); }
 .pinned-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: #fff; font-size: 11px; }

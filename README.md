@@ -50,7 +50,7 @@ The latest-project-updates bar below the progress ladder is generated from these
 
 ## Pinned message
 
-Edit [`data/pinned-message.json`](data/pinned-message.json) to update the hero's pinned message. It supports a label, author, badge, short avatar initials, title, an array of paragraphs, and an optional link. Message content is rendered as text; an external link must use HTTPS. The card stays to the right of the hero copy at all viewport widths.
+Edit [`data/pinned-message.json`](data/pinned-message.json) to update the hero's pinned item. Use `"format": "message"` (or omit `format`) with an author, badge, short avatar initials, title, paragraphs, and optional HTTPS or in-page link; message content is rendered as text. Use `"format": "tweet"` with an `https://x.com/<account>/status/<id>` or `https://twitter.com/<account>/status/<id>` `tweetUrl` to embed a post using X's official widget. If X widgets are unavailable, the card keeps a direct link to the post. The card stays to the right of the hero copy at all viewport widths.
 
 ## Deploy
 
