@@ -54,9 +54,21 @@ Edit [`data/pinned-message.json`](data/pinned-message.json) to update the hero's
 
 ## Fluxer community setup
 
-[`scripts/fluxer-setup.mjs`](scripts/fluxer-setup.mjs) can create the suggested START HERE, COMMUNITY, DEVELOPMENT, and VOICE categories and channels. It is safe to rerun: matching categories and channels are kept, existing channels are not moved, and nothing is deleted. It does not configure roles or permission overrides.
+[`scripts/fluxer-setup.mjs`](scripts/fluxer-setup.mjs) can create the suggested roles and START HERE, COMMUNITY, DEVELOPMENT, VOICE, and VIP categories and channels. It is safe to rerun: matching roles, categories, and channels are kept, existing channels are not moved, and nothing is deleted.
 
-1. Create a Fluxer bot, add it to your community, and grant it **Manage Channels**. The official create-channel API may also require the bot's supported elevated/MFA authorization.
+The script creates these roles with no server-wide permissions:
+
+| Role | Channel access |
+|---|---|
+| Member | Public community channels; no extra private-channel access |
+| Developer | `development-chat`, `help-and-collaboration`, and the Development voice channel |
+| Tester | `playtest-coordination` and the Development voice channel |
+| VIP / Supporter | `vip-lounge`, `vip-updates`, and `vip-voice` |
+| Moderator | Development/playtest channels only; no moderation powers and no VIP-channel access |
+
+Public channels remain open. Existing matching roles are reused only when they have no server-wide permissions; the script refuses to alter or use a matching role with permissions. The script does not assign roles to members. Assign Member, Developer, Tester, and Moderator roles yourself in Fluxer. After confirming a supporter payment, manually assign or remove VIP / Supporter; the script does not connect to a payment provider or verify payments. VIP access only gates these Fluxer channels and does not guarantee access to any game build.
+
+1. Create a Fluxer bot, add it to your community, and grant it **Manage Channels** and **Manage Roles**. The API may require the bot's supported elevated/MFA authorization for channel and role operations.
 2. Find your server's numeric guild ID in Fluxer and set the following environment variables in PowerShell. Keep the bot token private and do not commit it:
 
    ```powershell
@@ -70,19 +82,27 @@ Edit [`data/pinned-message.json`](data/pinned-message.json) to update the hero's
    node scripts/fluxer-setup.mjs --print-plan
    ```
 
-4. Run a read-only API dry run to see existing channels and missing channels:
+4. Run a read-only API dry run to see existing roles and channels, and anything that would be created:
 
    ```powershell
    node scripts/fluxer-setup.mjs
    ```
 
-5. Create the missing channels:
+5. Create missing roles, categories, and channels:
 
    ```powershell
    node scripts/fluxer-setup.mjs --apply
    ```
 
-The script discovers the API endpoint from the instance's `/.well-known/fluxer` document. For a self-hosted instance, set `FLUXER_INSTANCE_ORIGIN` to its HTTPS origin. It only creates channels and categories; adjust existing channels or permissions manually in Fluxer.
+For servers where the earlier channel-only script already created the restricted channels, run the following to apply role gates to those existing channels:
+
+```powershell
+node scripts/fluxer-setup.mjs --apply --configure-access
+```
+
+`--configure-access` replaces the permission-overwrite list on each matching, script-managed restricted channel with the planned @everyone deny and role grants. Review those channels first: custom overwrites on them will be replaced. The script does not change permissions on public channels or categories that already exist, and it does not move or delete channels. Newly created private channels receive their access rules during creation. If a matching restricted channel exists outside its planned category, it is left unchanged for you to review manually.
+
+The script discovers the API endpoint from the instance's `/.well-known/fluxer` document. For a self-hosted instance, set `FLUXER_INSTANCE_ORIGIN` to its HTTPS origin. Ensure the bot is allowed to create/manage roles and channels on your server; Fluxer may additionally require elevated/MFA authorization.
 
 ## Deploy
 

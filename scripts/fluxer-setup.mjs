@@ -1,6 +1,29 @@
 const DEFAULT_INSTANCE_ORIGIN = 'https://fluxer.com';
 const APPLY = process.argv.includes('--apply');
 const PRINT_PLAN = process.argv.includes('--print-plan');
+const CONFIGURE_ACCESS = process.argv.includes('--configure-access');
+
+const permissions = {
+  viewChannel: 1n << 10n,
+  sendMessages: 1n << 11n,
+  readMessageHistory: 1n << 16n,
+  connect: 1n << 20n,
+  speak: 1n << 21n,
+};
+const textChannelAccess = permissions.viewChannel
+  | permissions.sendMessages
+  | permissions.readMessageHistory;
+const voiceChannelAccess = permissions.viewChannel
+  | permissions.connect
+  | permissions.speak;
+
+const roles = [
+  { name: 'Member' },
+  { name: 'Developer' },
+  { name: 'Tester' },
+  { name: 'VIP / Supporter' },
+  { name: 'Moderator' },
+];
 
 const categories = [
   {
@@ -23,28 +46,41 @@ const categories = [
   {
     name: 'DEVELOPMENT',
     channels: [
-      { name: 'development-chat', type: 0, topic: 'Technical discussion about networking, synchronization, tools, and multiplayer development.' },
-      { name: 'help-and-collaboration', type: 0, topic: 'Ask for help or find people interested in contributing to community projects.' },
-      { name: 'playtest-coordination', type: 0, topic: 'Coordinate authorized playtests, share instructions, and collect feedback.' },
+      { name: 'development-chat', type: 0, topic: 'Technical discussion about networking, synchronization, tools, and multiplayer development.', accessRoles: ['Developer', 'Moderator'] },
+      { name: 'help-and-collaboration', type: 0, topic: 'Ask for help or find people interested in contributing to community projects.', accessRoles: ['Developer', 'Moderator'] },
+      { name: 'playtest-coordination', type: 0, topic: 'Coordinate authorized playtests, share instructions, and collect feedback.', accessRoles: ['Tester', 'Moderator'] },
     ],
   },
   {
     name: 'VOICE',
     channels: [
       { name: 'General', type: 2 },
-      { name: 'Development', type: 2 },
+      { name: 'Development', type: 2, accessRoles: ['Developer', 'Tester', 'Moderator'] },
+    ],
+  },
+  {
+    name: 'VIP',
+    private: true,
+    channels: [
+      { name: 'vip-lounge', type: 0, topic: 'A private lounge for manually assigned VIP / Supporter members.', accessRoles: ['VIP / Supporter'] },
+      { name: 'vip-updates', type: 5, topic: 'Private updates for manually assigned VIP / Supporter members.', accessRoles: ['VIP / Supporter'] },
+      { name: 'vip-voice', type: 2, accessRoles: ['VIP / Supporter'] },
     ],
   },
 ];
 
 function printPlan() {
+  console.log('Roles (created with no server-wide permissions):');
+  for (const role of roles) console.log(`  @ ${role.name}`);
   for (const category of categories) {
     console.log(`\n${category.name} (category)`);
     for (const channel of category.channels) {
       const kind = channel.type === 2 ? 'voice' : channel.type === 5 ? 'announcement' : 'text';
-      console.log(`  # ${channel.name} (${kind})`);
+      const access = channel.accessRoles?.join(', ') || 'everyone';
+      console.log(`  # ${channel.name} (${kind}; ${access})`);
     }
   }
+  console.log('\nModerator has access to development/playtest channels only; it has no moderation permissions.');
 }
 
 function requireConfig() {
@@ -97,29 +133,99 @@ async function discoverApiBase(origin) {
   return url.href.replace(/\/+$/, '');
 }
 
+function overwrite(id, allow, deny = 0n) {
+  return {
+    id,
+    type: 0,
+    allow: allow.toString(),
+    deny: deny.toString(),
+  };
+}
+
+function accessOverwrites(guildId, channel, roleIds) {
+  const allowedPermissions = channel.type === 2 ? voiceChannelAccess : textChannelAccess;
+  return [
+    overwrite(guildId, 0n, permissions.viewChannel),
+    ...channel.accessRoles.map((name) => overwrite(roleIds.get(name), allowedPermissions)),
+  ];
+}
+
+function normalizeOverwrites(overwrites) {
+  return [...overwrites]
+    .map(({ id, type, allow, deny }) => ({
+      id: String(id),
+      type: Number(type),
+      allow: String(allow),
+      deny: String(deny),
+    }))
+    .sort((a, b) => a.type - b.type || a.id.localeCompare(b.id));
+}
+
+function sameOverwrites(current, desired) {
+  if (!Array.isArray(current)) return false;
+  return JSON.stringify(normalizeOverwrites(current)) === JSON.stringify(normalizeOverwrites(desired));
+}
+
 async function main() {
   if (PRINT_PLAN) {
     printPlan();
     return;
   }
 
+  if (CONFIGURE_ACCESS && !APPLY) {
+    throw new Error('--configure-access requires --apply because it changes existing channel permissions.');
+  }
+
   const { guildId, botToken, origin } = requireConfig();
   const apiBase = await discoverApiBase(origin);
   const channelsUrl = `${apiBase}/v1/guilds/${guildId}/channels`;
+  const rolesUrl = `${apiBase}/v1/guilds/${guildId}/roles`;
   const headers = {
     Authorization: `Bot ${botToken}`,
     'Content-Type': 'application/json',
-    'X-Audit-Log-Reason': 'Set up MultiPort community channels',
+    'X-Audit-Log-Reason': 'Set up MultiPort community roles and channels',
   };
-  const existingChannels = await requestJson(channelsUrl, { headers });
+  const [existingChannels, existingRoles] = await Promise.all([
+    requestJson(channelsUrl, { headers }),
+    requestJson(rolesUrl, { headers }),
+  ]);
   if (!Array.isArray(existingChannels)) {
     throw new Error('Fluxer returned an invalid guild channel list.');
   }
+  if (!Array.isArray(existingRoles)) {
+    throw new Error('Fluxer returned an invalid guild role list.');
+  }
+
+  const roleIds = new Map();
+  for (const role of roles) {
+    const existingRole = existingRoles.find((item) => item.name === role.name);
+    if (existingRole) {
+      if (existingRole.id == null || String(existingRole.permissions ?? '0') !== '0') {
+        throw new Error(`The existing "${role.name}" role has server-wide permissions or an invalid ID. Set its permissions to none or rename it before continuing.`);
+      }
+      roleIds.set(role.name, String(existingRole.id));
+      console.log(`Keeping existing role: ${role.name}`);
+    } else if (APPLY) {
+      const createdRole = await requestJson(rolesUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ name: role.name, permissions: '0' }),
+      });
+      if (!createdRole?.id) {
+        throw new Error(`Fluxer created "${role.name}" but returned no role ID.`);
+      }
+      roleIds.set(role.name, String(createdRole.id));
+      console.log(`Created role: ${role.name}`);
+    } else {
+      console.log(`Would create role: ${role.name}`);
+    }
+  }
 
   if (!APPLY) {
-    console.log('Dry run only. No channels were created.');
+    console.log('Dry run only. No roles, channels, or permissions were changed.');
     console.log('Existing channels:', existingChannels.map((channel) => channel.name).join(', ') || '(none)');
-    console.log('Run again with --apply to create any missing channels.');
+    console.log('Run with --apply to create missing roles and channels.');
+    console.log('Existing restricted channels need --apply --configure-access to apply their role gates.');
   }
 
   for (const category of categories) {
@@ -127,10 +233,16 @@ async function main() {
       && channel.name.toLocaleLowerCase() === category.name.toLocaleLowerCase());
 
     if (!categoryChannel && APPLY) {
+      const categoryPayload = { name: category.name, type: 4 };
+      if (category.private) {
+        categoryPayload.permission_overwrites = [
+          overwrite(guildId, 0n, permissions.viewChannel),
+        ];
+      }
       categoryChannel = await requestJson(channelsUrl, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ name: category.name, type: 4 }),
+        body: JSON.stringify(categoryPayload),
       });
       existingChannels.push(categoryChannel);
       console.log(`Created category: ${category.name}`);
@@ -146,17 +258,34 @@ async function main() {
         && existing.name.toLocaleLowerCase() === channel.name.toLocaleLowerCase());
       const inCategory = matchingChannels.find((existing) => existing.parent_id === categoryChannel.id);
       if (inCategory) {
-        console.log(`Keeping existing channel: ${channel.name}`);
+        if (channel.accessRoles && CONFIGURE_ACCESS) {
+          const desiredOverwrites = accessOverwrites(guildId, channel, roleIds);
+          if (sameOverwrites(inCategory.permission_overwrites, desiredOverwrites)) {
+            console.log(`Keeping existing channel access: ${channel.name}`);
+          } else {
+            await requestJson(`${apiBase}/v1/channels/${inCategory.id}`, {
+              method: 'PATCH',
+              headers,
+              body: JSON.stringify({ permission_overwrites: desiredOverwrites }),
+            });
+            console.log(`Configured restricted access: ${channel.name}`);
+          }
+        } else if (channel.accessRoles && APPLY) {
+          console.log(`Keeping existing channel without changing access: ${channel.name} (use --configure-access to apply role gates)`);
+        } else {
+          console.log(`Keeping existing channel: ${channel.name}`);
+        }
         continue;
       }
 
       if (matchingChannels.length) {
-        console.log(`Keeping existing channel outside ${category.name}: ${channel.name}`);
+        console.log(`Keeping existing channel outside ${category.name}: ${channel.name}${channel.accessRoles ? ' (access was not changed)' : ''}`);
         continue;
       }
 
       if (!APPLY) {
-        console.log(`Would create ${channel.type === 2 ? 'voice' : 'text'} channel: ${channel.name}`);
+        const access = channel.accessRoles ? `; restricted to ${channel.accessRoles.join(', ')}` : '';
+        console.log(`Would create ${channel.type === 2 ? 'voice' : 'text'} channel: ${channel.name}${access}`);
         continue;
       }
 
@@ -166,6 +295,9 @@ async function main() {
         parent_id: categoryChannel.id,
       };
       if (channel.topic) payload.topic = channel.topic;
+      if (channel.accessRoles) {
+        payload.permission_overwrites = accessOverwrites(guildId, channel, roleIds);
+      }
       const created = await requestJson(channelsUrl, {
         method: 'POST',
         headers,
@@ -176,7 +308,7 @@ async function main() {
     }
   }
 
-  if (APPLY) console.log('Community channel setup complete.');
+  if (APPLY) console.log('Community role and channel setup complete.');
 }
 
 main().catch((error) => {
