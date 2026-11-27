@@ -30,8 +30,8 @@ const categories = [
   {
     name: 'START HERE',
     channels: [
-      { name: 'welcome-and-rules', type: 0, topic: 'Read this first: what the community is for, how to participate, and the server rules.' },
-      { name: 'announcements', type: 5, topic: 'Official tracker updates, community news, and playtest announcements.' },
+        { name: 'welcome-and-rules', type: 0, topic: 'Read this first: what the community is for, how to participate, and the server rules.', readOnlyRoles: ['Member'], writerRoles: ['Moderator'] },
+        { name: 'announcements', type: 5, topic: 'Official tracker updates, community news, and playtest announcements.', readOnlyRoles: ['Member'], writerRoles: ['Moderator'] },
       { name: 'introductions', type: 0, topic: 'Introduce yourself and share what brings you to the GTA VI multiplayer community.' },
     ],
   },
@@ -78,7 +78,10 @@ function printPlan() {
     for (const channel of category.channels) {
       const kind = channel.type === 2 ? 'voice' : channel.type === 5 ? 'announcement' : 'text';
       const access = channel.accessRoles?.join(', ') || 'everyone';
-      console.log(`  # ${channel.name} (${kind}; ${access})`);
+      const readOnly = channel.readOnlyRoles
+        ? `; read-only for ${channel.readOnlyRoles.join(', ')}, posting by ${channel.writerRoles.join(', ')}`
+        : '';
+      console.log(`  # ${channel.name} (${kind}; ${access}${readOnly})`);
     }
   }
   console.log('\nModerator has access to development/playtest channels only; it has no moderation permissions.');
@@ -173,6 +176,14 @@ function overwrite(id, allow, deny = 0n) {
 
 function accessOverwrites(guildId, channel, roleIds) {
   const allowedPermissions = channel.type === 2 ? voiceChannelAccess : textChannelAccess;
+  if (channel.readOnlyRoles) {
+    const readPermissions = permissions.viewChannel | permissions.readMessageHistory;
+    return [
+      overwrite(guildId, readPermissions, permissions.sendMessages),
+      ...channel.readOnlyRoles.map((name) => overwrite(roleIds.get(name), readPermissions)),
+      ...channel.writerRoles.map((name) => overwrite(roleIds.get(name), textChannelAccess)),
+    ];
+  }
   return [
     overwrite(guildId, 0n, permissions.viewChannel),
     ...channel.accessRoles.map((name) => overwrite(roleIds.get(name), allowedPermissions)),
@@ -287,7 +298,7 @@ async function main() {
         && existing.name.toLocaleLowerCase() === channel.name.toLocaleLowerCase());
       const inCategory = matchingChannels.find((existing) => existing.parent_id === categoryChannel.id);
       if (inCategory) {
-        if (channel.accessRoles && CONFIGURE_ACCESS) {
+        if ((channel.accessRoles || channel.readOnlyRoles) && CONFIGURE_ACCESS) {
           const desiredOverwrites = accessOverwrites(guildId, channel, roleIds);
           if (sameOverwrites(inCategory.permission_overwrites, desiredOverwrites)) {
             console.log(`Keeping existing channel access: ${channel.name}`);
@@ -299,7 +310,7 @@ async function main() {
             });
             console.log(`Configured restricted access: ${channel.name}`);
           }
-        } else if (channel.accessRoles && APPLY) {
+        } else if ((channel.accessRoles || channel.readOnlyRoles) && APPLY) {
           console.log(`Keeping existing channel without changing access: ${channel.name} (use --configure-access to apply role gates)`);
         } else {
           console.log(`Keeping existing channel: ${channel.name}`);
@@ -308,12 +319,17 @@ async function main() {
       }
 
       if (matchingChannels.length) {
-        console.log(`Keeping existing channel outside ${category.name}: ${channel.name}${channel.accessRoles ? ' (access was not changed)' : ''}`);
+        const hasAccessRules = channel.accessRoles || channel.readOnlyRoles;
+        console.log(`Keeping existing channel outside ${category.name}: ${channel.name}${hasAccessRules ? ' (access was not changed)' : ''}`);
         continue;
       }
 
       if (!APPLY) {
-        const access = channel.accessRoles ? `; restricted to ${channel.accessRoles.join(', ')}` : '';
+        const access = channel.accessRoles
+          ? `; restricted to ${channel.accessRoles.join(', ')}`
+          : channel.readOnlyRoles
+            ? `; read-only for ${channel.readOnlyRoles.join(', ')}, posting by ${channel.writerRoles.join(', ')}`
+            : '';
         console.log(`Would create ${channel.type === 2 ? 'voice' : 'text'} channel: ${channel.name}${access}`);
         continue;
       }
@@ -324,7 +340,7 @@ async function main() {
         parent_id: categoryChannel.id,
       };
       if (channel.topic) payload.topic = channel.topic;
-      if (channel.accessRoles) {
+      if (channel.accessRoles || channel.readOnlyRoles) {
         payload.permission_overwrites = accessOverwrites(guildId, channel, roleIds);
       }
       const created = await requestJson(channelsUrl, {
