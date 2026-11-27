@@ -31,7 +31,7 @@ jobs:
           mkdir -p _site/assets/css _site/assets/js _site/assets/img
           cp assets/css/multiplayer.css _site/assets/css/
           cp assets/js/multiplayer.js _site/assets/js/
-          cp assets/img/favicon.svg assets/img/hero-miami.jpg _site/assets/img/
+          cp assets/img/favicon.svg assets/img/hero-miami.jpg assets/img/hero-multiplayer.png _site/assets/img/
           mkdir -p _site/data
           cp data/projects.json _site/data/
           cp data/pinned-message.json _site/data/
