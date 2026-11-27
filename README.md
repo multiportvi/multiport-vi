@@ -52,6 +52,38 @@ The latest-project-updates bar below the progress ladder is generated from these
 
 Edit [`data/pinned-message.json`](data/pinned-message.json) to update the hero's pinned item. Use `"format": "message"` (or omit `format`) with an author, badge, short avatar initials, title, paragraphs, and optional HTTPS or in-page link; message content is rendered as text. Use `"format": "tweet"` with an `https://x.com/<account>/status/<id>` or `https://twitter.com/<account>/status/<id>` `tweetUrl` to embed a post using X's official widget. If X widgets are unavailable, the card keeps a direct link to the post. The card stays to the right of the hero copy at all viewport widths.
 
+## Fluxer community setup
+
+[`scripts/fluxer-setup.mjs`](scripts/fluxer-setup.mjs) can create the suggested START HERE, COMMUNITY, DEVELOPMENT, and VOICE categories and channels. It is safe to rerun: matching categories and channels are kept, existing channels are not moved, and nothing is deleted. It does not configure roles or permission overrides.
+
+1. Create a Fluxer bot, add it to your community, and grant it **Manage Channels**. The official create-channel API may also require the bot's supported elevated/MFA authorization.
+2. Find your server's numeric guild ID in Fluxer and set the following environment variables in PowerShell. Keep the bot token private and do not commit it:
+
+   ```powershell
+   $env:FLUXER_GUILD_ID = "your-numeric-guild-id"
+   $env:FLUXER_BOT_TOKEN = "your-bot-token"
+   ```
+
+3. Preview the proposed layout without API credentials:
+
+   ```powershell
+   node scripts/fluxer-setup.mjs --print-plan
+   ```
+
+4. Run a read-only API dry run to see existing channels and missing channels:
+
+   ```powershell
+   node scripts/fluxer-setup.mjs
+   ```
+
+5. Create the missing channels:
+
+   ```powershell
+   node scripts/fluxer-setup.mjs --apply
+   ```
+
+The script discovers the API endpoint from the instance's `/.well-known/fluxer` document. For a self-hosted instance, set `FLUXER_INSTANCE_ORIGIN` to its HTTPS origin. It only creates channels and categories; adjust existing channels or permissions manually in Fluxer.
+
 ## Deploy
 
 1. Push the repository to GitHub.
