@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="An independent directory tracking public community projects exploring multiplayer for Grand Theft Auto VI.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MultiPort VI — GTA VI multiplayer project tracker">
+  <meta property="og:description" content="A source-backed directory of community projects exploring multiplayer for GTA VI.">
+  <meta property="og:image" content="assets/img/hero-miami.jpg">
+  <title>MultiPort VI — GTA VI multiplayer project tracker</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/multiplayer.css">
+  <script type="module" src="assets/js/multiplayer.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#projects">Skip to projects</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top" aria-label="MultiPort VI home">
+        <span class="brand-icon" aria-hidden="true"><span>VI</span></span>
+        <span>MultiPort <b>VI</b></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="shell hero-content">
+        <div class="hero-copy-block">
+          <div class="eyebrow"><span class="live-dot"></span> COMMUNITY PROJECT INDEX <span class="eyebrow-divider">/</span> UPDATED AS SOURCES CHANGE</div>
+          <h1>GTA VI multiplayer<br><span>starts with the community.</span></h1>
+          <p class="hero-copy">A field guide to the projects, tools, and teams exploring what multiplayer could look like in Vice City. Follow the work, check the sources, and separate confirmed progress from speculation.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projects">Explore projects <span aria-hidden="true">↘</span></a>
+            <a class="text-link" href="#about">How this tracker works <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero-note"><span class="note-mark" aria-hidden="true">i</span> Independent fan project. Not affiliated with Rockstar Games or Take-Two Interactive.</div>
+        </div>
+        <aside class="pinned-widget" id="pinned-message" aria-label="Pinned message">
+        <div class="pinned-heading"><span class="pin-icon" aria-hidden="true">⌖</span><span id="pinned-label">PINNED MESSAGE</span></div>
+        <div class="pinned-content">
+          <div class="pinned-avatar" id="pinned-avatar" aria-hidden="true">MP</div>
+          <div class="pinned-card">
+            <div class="pinned-byline">
+              <strong id="pinned-author">MultiPort VI</strong>
+              <span class="pinned-badge" id="pinned-badge">TRACKER NOTE</span>
+              <time id="pinned-time"></time>
+            </div>
+            <h2 id="pinned-title">Progress is earned by evidence, not hype.</h2>
+            <div class="pinned-body" id="pinned-body">
+              <p>Every milestone links to public proof, from two-player sync to 10+ simultaneous players and open public testing.</p>
+            </div>
+            <a class="pinned-link" id="pinned-link" hidden></a>
+          </div>
+        </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="shell overview" aria-label="Tracker overview">
+      <div class="overview-heading">
+        <span class="section-index">01 / TRACKER SNAPSHOT</span>
+        <span class="updated-label"><span class="live-dot"></span> DIRECTORY STATUS <b id="updated-at">Loading…</b></span>
+      </div>
+      <article class="overall-progress" aria-labelledby="overall-title">
+        <div class="overall-copy">
+          <p class="stat-label" id="overall-title">OVERALL PROGRESS · CLOSEST TO PUBLIC PLAY</p>
+          <div class="overall-score"><span id="overall-score">00</span><span>%</span></div>
+          <p class="overall-leader" id="overall-leader">Waiting for the first source-backed project milestone.</p>
+        </div>
+        <div class="overall-meter-wrap">
+          <div class="overall-meter-caption">
+            <span id="overall-stage">No verified milestone yet</span>
+            <span id="overall-next">First milestone: technical plan</span>
+          </div>
+          <div class="progress-track overall-track" id="overall-track" role="progressbar" aria-label="Closest project progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="progress-fill" id="overall-fill"></span>
+            <span class="progress-marker" id="overall-marker"></span>
+          </div>
+          <div class="overall-milestones" aria-hidden="true">
+            <span style="left:20%">20% · 2 PLAYERS</span><span style="left:50%">50% · 10+ PLAYERS</span><span style="left:80%">80% · PUBLIC TEST</span><span style="left:100%">100% · RELEASE</span>
+          </div>
+        </div>
+      </article>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-label">PROJECTS TRACKED</span><strong id="project-count">—</strong><span class="stat-foot">Publicly sourced entries</span></article>
+        <article class="stat-card"><span class="stat-label">IN DEVELOPMENT</span><strong id="active-count">—</strong><span class="stat-foot">Active or progressing</span></article>
+        <article class="stat-card"><span class="stat-label">PROJECT TYPES</span><strong id="type-count">—</strong><span class="stat-foot">Different approaches</span></article>
+        <article class="stat-card stat-card-note"><span class="stat-label">TRACKER STANDARD</span><strong class="verified-stat"><span aria-hidden="true">✓</span> EVIDENCE</strong><span class="stat-foot">Milestones link to public proof</span></article>
+      </div>
+    </section>
+
+    <section class="shell project-section" id="projects" aria-labelledby="projects-title">
+      <div class="section-topline"><span class="section-index">02 / THE PROJECTS</span><span class="topline-rule"></span><span class="mono-label">PUBLIC WORK ONLY</span></div>
+      <div class="section-heading">
+        <div>
+          <p class="overline">The community map</p>
+          <h2 id="projects-title">Projects on the radar<span class="accent">.</span></h2>
+          <p class="section-copy">Browse community efforts by what they’re building and where the work stands. Project status reflects public information—not a promise that anything is playable or endorsed.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-box">
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Search projects</span>
+          <input id="search" type="search" placeholder="Search projects, teams, or tools…" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div class="filter-group" role="group" aria-label="Filter by status">
+          <button class="filter-button is-selected" type="button" data-status-filter="all" aria-pressed="true">All <span id="all-filter-count">0</span></button>
+          <button class="filter-button" type="button" data-status-filter="active" aria-pressed="false">Active</button>
+          <button class="filter-button" type="button" data-status-filter="research" aria-pressed="false">Research</button>
+          <button class="filter-button" type="button" data-status-filter="paused" aria-pressed="false">Paused</button>
+        </div>
+        <label class="sort-control"><span>Sort</span>
+          <select id="sort">
+            <option value="updated">Recently updated</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </label>
+      </div>
+      <p class="results-line" id="results-line" aria-live="polite"></p>
+      <div class="project-grid" id="project-grid" aria-live="polite"></div>
+      <div class="notice-line"><span aria-hidden="true">↗</span> Check each project’s own source for the latest status. Listings are community-run and may change or go offline.</div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="shell about-grid">
+        <div>
+          <span class="section-index">03 / A NOTE ON THE FUTURE</span>
+          <h2>Built for the<br><span>unknown.</span></h2>
+        </div>
+        <div class="about-copy">
+          <p>GTA VI multiplayer projects are early, independent community work. This tracker does not assume an official release plan, endorse third-party projects, or treat unverified claims as fact.</p>
+          <a class="text-link" href="data/projects.json">View the public project data <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="shell milestone-guide">
+        <div class="milestone-guide-heading">
+          <p class="overline">THE PROGRESS LADDER</p>
+          <h3>One milestone at a time<span class="accent">.</span></h3>
+          <p>Percentages mark the highest sequential milestone supported by public evidence—not time spent, code written, or a claim that the full game is complete.</p>
+        </div>
+        <ol class="milestone-list">
+          <li><span class="milestone-percent">00%</span><span><b>Project planning</b><small>Listed, but no multiplayer milestone demonstrated.</small></span></li>
+          <li><span class="milestone-percent">05%</span><span><b>Technical plan published</b><small>A public plan describes the network approach.</small></span></li>
+          <li><span class="milestone-percent">20%</span><span><b>Two players connect and sync</b><small>Two clients connect and see synchronized player state.</small></span></li>
+          <li><span class="milestone-percent">35%</span><span><b>Shared world state works</b><small>Players share state, such as movement or an interaction.</small></span></li>
+          <li><span class="milestone-percent">50%</span><span><b>10+ simultaneous players</b><small>At least ten players share one session at the same time.</small></span></li>
+          <li><span class="milestone-percent">65%</span><span><b>Core gameplay loop is playable</b><small>A repeatable multiplayer activity works start to finish.</small></span></li>
+          <li><span class="milestone-percent">80%</span><span><b>Open public playtest</b><small>Anyone can join a documented test without a private invite.</small></span></li>
+          <li><span class="milestone-percent">90%</span><span><b>Stable public sessions</b><small>Sessions remain usable through sustained public testing.</small></span></li>
+          <li><span class="milestone-percent">100%</span><span><b>Public release</b><small>A documented release is available to players.</small></span></li>
+        </ol>
+      </div>
+      <section class="shell project-news" aria-labelledby="project-news-title">
+        <h3 class="project-news-heading" id="project-news-title">LATEST PROJECT UPDATES</h3>
+        <div class="project-news-list" id="project-news-list" aria-live="polite">
+          <p class="project-news-empty">No verified project updates yet. Updates will appear here as source-backed projects are added.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="wordmark footer-brand" href="#top"><span class="brand-icon" aria-hidden="true"><span>VI</span></span><span>MultiPort <b>VI</b></span></a>
+      <p>Fan-made and unofficial. Grand Theft Auto and related marks are the property of their respective owners.</p>
+      <a href="#top" class="back-top">BACK TO TOP ↑</a>
+    </div>
+  </footer>
+
+</body>
+</html>

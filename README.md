@@ -1,0 +1,73 @@
+# MultiPort VI
+
+An independent tracker for public community projects exploring multiplayer for Grand Theft Auto VI. The site is a static GitHub Pages app with searchable project cards, status filters, milestone progress, and source links.
+
+The directory starts with TeK's source-backed multiplayer demonstration, reported on November 26, 2026. Its build is private, so the listing describes the demonstrated two-player synchronization milestone without implying that the public can join. Add or update listings only when public sources support their descriptions, statuses, and milestone claims. The older `data/tracker.json` contains the separate PC-port tracker archive; it is not used to populate this multiplayer directory.
+
+## Public project listings
+
+Edit [`data/projects.json`](data/projects.json) and add entries to its `projects` array:
+
+```json
+{
+  "id": "project-id",
+  "name": "Project name",
+  "description": "A concise, source-backed description of the public work.",
+  "category": "Framework",
+  "status": "research",
+  "milestone": "two-player-sync",
+  "evidence": "https://example.org/demo",
+  "platforms": ["PC"],
+  "updatedAt": "2026-11-27T00:00:00Z",
+  "links": {
+    "source": "https://example.org/project",
+    "community": "https://example.org/community"
+  }
+}
+```
+
+`category` is a short project type such as `Framework`, `Game mode`, `Roleplay`, `Tools`, `Community`, or `Other`. Supported statuses are `concept`, `research`, `development`, `testing`, `released`, and `paused`. The source link is required and must use HTTPS. The optional community link should point to a relevant public community.
+
+`milestone` records the furthest completed step on the shared progress ladder. Milestones are cumulative: a project should only be credited for a step after the earlier steps are complete. A public HTTPS `evidence` link is required for every step beyond `planning`.
+
+| Milestone | Progress |
+|---|---:|
+| `planning` — no demonstrated multiplayer milestone yet | 0% |
+| `technical-plan` — public technical plan | 5% |
+| `two-player-sync` — two players connect and synchronize | 20% |
+| `shared-world` — shared world state or interaction works | 35% |
+| `ten-player` — 10+ simultaneous players in one session | 50% |
+| `playable-loop` — a repeatable core multiplayer activity works | 65% |
+| `public-playtest` — anyone can join a public test | 80% |
+| `stable-public` — public sessions stay usable through sustained testing | 90% |
+| `release` — documented public release | 100% |
+
+The overview highlights the furthest tracked milestone. Each project card shows its current step, percentage, and evidence link. These are milestone-completion indicators, not estimates of total development time or guarantees about project quality.
+
+The latest-project-updates bar below the progress ladder is generated from these same listings, ordered by `updatedAt` and linked to each project's source. Keep that date current when refreshing an entry; no updates are shown until verified projects are listed.
+
+## Pinned message
+
+Edit [`data/pinned-message.json`](data/pinned-message.json) to update the hero's pinned message. It supports a label, author, badge, short avatar initials, title, an array of paragraphs, and an optional link. Message content is rendered as text; an external link must use HTTPS. The card stays to the right of the hero copy at all viewport widths.
+
+## Deploy
+
+1. Push the repository to GitHub.
+2. In **Settings → Pages**, choose **GitHub Actions** as the source.
+3. Push to the `main` branch or run **Deploy site** from the Actions tab.
+
+The workflow publishes the static page and its assets. No API keys, trackers, or scheduled data collection are required.
+
+## Local preview
+
+Run the included PowerShell static server from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/serve.ps1 -Port 8080
+```
+
+Then open http://localhost:8080. Fetching `data/projects.json` requires a local HTTP server; opening `index.html` directly as a file will not work.
+
+## Disclaimer
+
+Fan-made and unofficial. Not affiliated with Rockstar Games or Take-Two Interactive. Grand Theft Auto and related marks belong to their respective owners. Community projects are independently maintained; inclusion is not an endorsement, and public claims can change.

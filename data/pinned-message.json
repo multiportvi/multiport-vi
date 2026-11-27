@@ -1,0 +1,15 @@
+{
+  "label": "PINNED MESSAGE",
+  "author": "MultiPort VI",
+  "badge": "TRACKER NOTE",
+  "avatar": "MP",
+  "title": "Progress is earned by evidence, not hype.",
+  "paragraphs": [
+    "Every milestone links to public proof, from two-player sync to 10+ simultaneous players and open public testing.",
+    "Know a project we should track? Add a source-backed entry to the public project directory."
+  ],
+  "link": {
+    "label": "Explore the project tracker",
+    "href": "#projects"
+  }
+}

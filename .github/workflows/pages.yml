@@ -1,0 +1,76 @@
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+  workflow_call: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_retry2.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect tracker files
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          mkdir -p _site/assets/css _site/assets/js _site/assets/img
+          cp assets/css/multiplayer.css _site/assets/css/
+          cp assets/js/multiplayer.js _site/assets/js/
+          cp assets/img/favicon.svg assets/img/hero-miami.jpg _site/assets/img/
+          mkdir -p _site/data
+          cp data/projects.json _site/data/
+          cp data/pinned-message.json _site/data/
+          touch _site/.nojekyll
+
+      # Version assets so a deployment cannot mix cached files from different revisions.
+      - name: Stamp asset versions
+        id: stamp
+        run: |
+          v="${GITHUB_SHA::8}"
+          find _site -name '*.html' -exec sed -i -E "s#(assets/(css|js)/[A-Za-z0-9_-]+\.(css|js))([\"'])#\1?v=$v\4#g" {} +
+          sed -i -E "s#(from '\./[A-Za-z0-9_-]+\.js)'#\1?v=$v'#g" _site/assets/js/*.js
+          echo "Stamped ?v=$v into $(grep -rl "?v=$v" _site | wc -l) files"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      # GitHub's artifact service sometimes can't find the just-uploaded site yet ("No artifacts named
+      # github-pages" / "Fetching artifact metadata failed"; it says to re-run). Retry twice before failing.
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait before the last deploy attempt
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
+        run: sleep 90
+
+      - id: deployment_retry2
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
+        uses: actions/deploy-pages@v5
