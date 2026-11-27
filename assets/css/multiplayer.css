@@ -67,6 +67,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .pinned-link:hover { color: white; }
 .hero-content { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(24px, 4vw, 56px); padding-top: 52px; padding-bottom: 52px; }
 .hero-copy-block { min-width: 0; }
+.social-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.social-button { display: inline-flex; min-height: 39px; align-items: center; gap: 9px; padding: 4px 13px 4px 5px; border: 1px solid #6f6a78; border-radius: 999px; background: rgba(8,9,13,.82); color: #fff; font-size: 13px; font-weight: 750; line-height: 1; text-decoration: none; transition: transform .16s, border-color .16s, box-shadow .16s, background .16s; }
+.social-button:hover { transform: translateY(-1px); }
+.social-button-x { border-color: #fa6f82; box-shadow: 0 0 18px rgba(217,67,166,.38); }
+.social-button-x:hover { border-color: #ffb458; box-shadow: 0 0 22px rgba(217,67,166,.58); }
+.social-button-github { border-color: #76727e; }
+.social-button-github:hover { border-color: #c3bacb; background: rgba(27,24,34,.95); }
+.social-icon { display: grid; width: 29px; height: 29px; flex: none; place-items: center; border-radius: 50%; background: #fff; color: #111; }
+.social-icon-x { font: 20px/1 Arial, sans-serif; }
+.social-button-github svg { padding: 4px; background: #fff; color: #17151b; }
+.social-star { color: #ffb458; font-size: 17px; }
 .eyebrow, .section-index, .mono-label, .stat-label, .updated-label, .back-top { font: 500 10px/1.4 var(--mono); letter-spacing: .12em; }
 .eyebrow { display: flex; align-items: center; gap: 9px; color: #b6bac5; }
 .live-dot { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 11px rgba(248,117,114,.7); }
@@ -232,6 +243,10 @@ kbd { padding: 1px 5px; border: 1px solid #343844; border-radius: 3px; color: #7
   .hero-content { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 18px; }
   .hero h1 { font-size: clamp(32px, 5vw, 46px); }
   .hero-copy { font-size: 13px; line-height: 1.65; }
+  .social-links { gap: 7px; margin-bottom: 16px; }
+  .social-button { min-height: 34px; gap: 6px; padding-right: 10px; font-size: 11px; }
+  .social-icon { width: 25px; height: 25px; }
+  .social-icon-x { font-size: 18px; }
   .hero-actions { flex-wrap: wrap; gap: 12px; }
   .hero-note { margin-top: 22px; font-size: 10px; }
   .pinned-widget { padding: 14px; }
@@ -254,6 +269,11 @@ kbd { padding: 1px 5px; border: 1px solid #343844; border-radius: 3px; color: #7
   .hero { min-height: auto; }
   .hero-content { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 10px; padding-top: 34px; padding-bottom: 30px; }
   .eyebrow { flex-wrap: wrap; gap: 4px; font-size: 7px; letter-spacing: .045em; }
+  .social-links { gap: 5px; margin-bottom: 12px; }
+  .social-button { min-height: 28px; gap: 4px; padding: 3px 7px 3px 3px; font-size: 8px; }
+  .social-icon { width: 21px; height: 21px; }
+  .social-icon-x { font-size: 15px; }
+  .social-star { font-size: 12px; }
   .hero h1 { margin: 15px 0 10px; font-size: clamp(22px, 6vw, 36px); letter-spacing: -.07em; }
   .hero-copy { margin-bottom: 14px; font-size: clamp(9px, 2.45vw, 12px); line-height: 1.5; }
   .hero-actions { display: grid; justify-items: start; gap: 9px; }
